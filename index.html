@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111311">
+  <meta name="description" content="Turn image silhouettes, colors, and data into 3D objects.">
+  <title>Abstracia — Image to 3D</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10v10M3 7l9 5 9-5M7.5 4.5l9 5v5"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="icon-frame" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path d="M8 8h8v8H8z"/></symbol>
+    <symbol id="icon-spin" viewBox="0 0 24 24"><path d="M8 5h8m-4-3v6M5 9c-2 1-3 2-3 4 0 3 4 5 10 5s10-2 10-5c0-2-1-3-3-4M8 15l4 3-4 3"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></symbol>
+  </defs></svg>
+
+  <header class="header">
+    <a class="brand" href="./" aria-label="Abstracia home"><span aria-hidden="true">✳</span> abstracia.</a>
+    <h1>Image to 3D</h1>
+    <div class="export-wrapper">
+      <button id="export-button" class="primary-button" aria-expanded="false" aria-controls="export-menu"><svg><use href="#icon-download"/></svg> Export</button>
+      <div id="export-menu" class="export-menu" hidden><button id="export-glb">3D model <span>.glb</span></button><button id="export-png">Image <span>.png</span></button></div>
+    </div>
+  </header>
+  <main class="studio">
+    <aside class="sidebar" aria-label="Model controls">
+      <section>
+        <label class="dropzone" id="dropzone" for="image-input"><input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp"><svg><use href="#icon-upload"/></svg><strong>Add image</strong><span>Drop or browse · 25 MB max</span></label>
+        <div class="source-card" id="source-card" hidden><img id="source-preview" alt="Source image"><div><strong id="source-name"></strong><button id="replace-image" class="icon-button" title="Replace image" aria-label="Replace image"><svg><use href="#icon-refresh"/></svg></button></div></div>
+        <button class="text-button" id="sample-button">Use sample</button>
+        <p id="upload-status" class="error" role="status" aria-live="polite"></p>
+      </section>
+      <section class="controls">
+        <label class="shape-control"><input type="checkbox" id="silhouette-toggle" checked disabled> Use silhouette <span id="silhouette-status"></span></label>
+        <div class="palette-label">Palette</div><div id="palette" class="palette" role="img" aria-label="Image palette gradient"></div>
+        <div class="slider-label"><label for="complexity">Detail</label><output for="complexity" id="complexity-value">60%</output></div><input type="range" id="complexity" min="0" max="100" value="60">
+        <div class="slider-label"><label for="distortion">Distortion</label><output for="distortion" id="distortion-value">25%</output></div><input type="range" id="distortion" min="0" max="100" value="25">
+        <div class="actions"><button id="variation-button" class="secondary-button"><svg><use href="#icon-refresh"/></svg> Variation</button><button id="reset-settings" class="text-button">Reset</button></div>
+      </section>
+      <details class="image-data"><summary>Image data</summary><dl><div><dt>File size</dt><dd id="file-size">—</dd></div><div><dt>Dimensions</dt><dd id="dimensions">—</dd></div><div><dt>Diameter</dt><dd id="model-scale">—</dd></div><div><dt>Seed</dt><dd id="seed-value">—</dd></div><div><dt>Faces</dt><dd id="face-count">—</dd></div></dl></details>
+      <p class="privacy">Images stay on this device.</p>
+    </aside>
+    <section class="viewer" id="viewer" aria-label="3D viewer">
+      <canvas id="scene" tabindex="0" aria-label="3D model. Drag to rotate, scroll or pinch to zoom, right-drag to pan. Arrow keys rotate, plus and minus zoom, R resets view."></canvas>
+      <div class="viewer-heading"><h2 id="form-name">Loading…</h2><span id="variant-label">Variation 1</span></div>
+      <div class="viewer-tools" role="group" aria-label="View controls">
+        <button class="tool-button" id="rotate-button" aria-pressed="false" title="Auto rotate" aria-label="Auto rotate"><svg><use href="#icon-spin"/></svg></button>
+        <button class="tool-button" id="wireframe-button" aria-pressed="false" title="Wireframe" aria-label="Wireframe"><svg><use href="#icon-cube"/></svg></button>
+        <button class="tool-button active" id="grid-button" aria-pressed="true" title="Grid · 0.5 units per cell" aria-label="Show grid"><svg><use href="#icon-grid"/></svg></button>
+        <button class="tool-button" id="fit-button" title="Reset view" aria-label="Reset view"><svg><use href="#icon-frame"/></svg></button>
+      </div>
+      <div class="viewer-bottom"><span>Drag to rotate · Scroll to zoom</span><canvas id="axis" width="160" height="160" aria-hidden="true"></canvas></div>
+      <div class="processing" id="processing" hidden><span></span> Generating…</div>
+      <div class="viewer-error" id="viewer-error" hidden><p id="viewer-error-message">WebGL is unavailable.</p><button class="secondary-button" onclick="location.reload()">Reload</button></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module">import('./app.js').catch(error => { console.error(error); document.getElementById('viewer-error').hidden = false; document.getElementById('viewer-error-message').textContent = 'Could not load the viewer. Start the local server and reload.'; });</script>
+</body>
+</html>
